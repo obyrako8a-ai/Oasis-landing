@@ -27,20 +27,17 @@
     .problems li:nth-child(2) img { animation-delay: -1.7s; }
     .problems li:nth-child(3) img { animation-delay: -3.4s; }
 
-  .conditions .features li {
-  --glow-x: 50%;
-  --glow-y: 105%;
-  --glow-width: 90%;
-  --glow-height: 90%;
-}
+    .conditions .features li {
+      --glow-x: 50%;
+      --glow-y: 105%;
+      --glow-width: 90%;
+      --glow-height: 90%;
+    }
 
     .conditions .features li:nth-child(n) {
       background: radial-gradient(
         ellipse var(--glow-width) var(--glow-height) at var(--glow-x) var(--glow-y),
-        #cdf6d2 8%,
-        #dbf5e1 35%,
-        #e7f3fa 65%,
-        #e5f2fb 82%
+        #cdf6d2 8%, #dbf5e1 35%, #e7f3fa 65%, #e5f2fb 82%
       );
     }
 
@@ -105,13 +102,113 @@
       object-position: center top;
     }
 
+    .footer .footer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .footer .socials {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: clamp(5px, 1vw, 12px);
+    }
+
+    @media (min-width: 901px) 
+    .conditions .features li {
+  padding-block: calc(clamp(18px, 2vw, 42px) + 18px);
+}
+    {
+      .footer .footer-grid {
+        grid-template-columns: repeat(4, max-content);
+        justify-content: space-between;
+      }
+
+      .footer .footer-legal { grid-column: 4; }
+      .footer .socials img { width: 29px; height: 29px; }
+      .footer .socials a { min-width: 38px; min-height: 38px; }
+    }
+
     @media (max-width: 700px) {
-      .hero { padding-bottom: clamp(108px, 26vw, 146px); }
+      .footer .footer-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px 12px;
+      }
+
+      .footer .logo { grid-column: 1 / -1; grid-row: 1; }
+      .footer .footer-nav { grid-column: 1; grid-row: 2; }
+      .footer .footer-legal { grid-column: 2; grid-row: 2; overflow-wrap: anywhere; }
+      .footer .footer-author { grid-column: 1; grid-row: 3; align-self: center; }
+
+      .footer .socials {
+        grid-column: 2;
+        grid-row: 3;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .footer .socials a { min-width: 24px; min-height: 32px; }
+      .footer .socials img { width: 21px; height: 21px; }
+
+      .conditions .features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 1080px;
+      }
+
+      .conditions .features li {
+  min-height: 188px;
+  justify-content: center;
+}
+
+      .conditions .features li:nth-child(n) {
+        background: linear-gradient(115deg, #dceffa 10%, #e4f4ed 50%, #d2f3d7 90%);
+      }
+
+      .motion .conditions .features li[data-reveal]:not(.shown) {
+        opacity: 0;
+        translate: -22px 0;
+      }
+
+      .motion .conditions .features li[data-reveal].shown:nth-child(even) {
+        transition-delay: .18s;
+      }
+
+      .solution .lens,
+      .solution .funnel { display: none; }
+
+      .trust-grid article:nth-child(2) .flip-front img {
+        object-position: center 12%;
+      }
+
+      .solution .scenario.reverse .scenario-photo {
+        object-position: center 38%;
+      }
+
+      .hero { padding-bottom: clamp(94px, 22vw, 122px); }
       .hero + .problem { padding-top: clamp(74px, 15vw, 100px); }
       .problems img { height: clamp(60px, 19vw, 118px); }
+
+      .rewards { min-height: 580px; }
+      .reward-orbit img { width: clamp(84px, 29vw, 134px); }
+      .reward-orbit img:nth-child(2),
+      .reward-orbit img:nth-child(3) { width: clamp(32px, 13vw, 60px); }
+
     }
   `;
   document.head.append(pageStyles);
+
+  const navigation = document.querySelector(".navigation");
+  const problemLink = navigation.querySelector('[href="#problem"]');
+  const trustLink = navigation.querySelector('[href="#trust"]');
+  const rewardsLink = navigation.querySelector('[href="#rewards"]');
+  problemLink.textContent = "Проблема";
+  rewardsLink.before(trustLink);
+
+  const footerNav = document.querySelector(".footer-nav");
+  const footerLinks = [...navigation.querySelectorAll("a:not(.nav-cta)")];
+  footerNav.replaceChildren(...footerLinks.map((link) => link.cloneNode(true)));
 
   const problemList = document.querySelector(".problems");
   problemList.setAttribute("data-reveal", "");
@@ -147,7 +244,7 @@
       panel.style.setProperty("--pin", `${pin}px`);
     }
 
-    radius = orbit.clientWidth * (orbit.clientWidth < 700 ? 0.37 : 0.31);
+    radius = orbit.clientWidth * (window.matchMedia("(max-width: 700px)").matches ? 0.32 : 0.31);
     orbitBack = rewardCopy.offsetTop + rewardCopy.offsetHeight / 2 - orbit.offsetTop;
     orbitFront = orbit.clientHeight * 0.54;
   }
@@ -166,8 +263,10 @@
   }
 
   function drawPhotoEdge(phase) {
-    const amplitude = hero.clientWidth < 700 ? 8 : 10;
-    const points = ["0% 0%", "100% 0%", ...wavePoints(64, 0, 89, amplitude, phase)];
+    const mobile = window.matchMedia("(max-width: 700px)").matches;
+    const amplitude = mobile ? 3.5 : 10;
+    const baseline = mobile ? 95.5 : 89;
+    const points = ["0% 0%", "100% 0%", ...wavePoints(64, 0, baseline, amplitude, phase)];
     hero.style.setProperty("--photo-edge", `polygon(${points.join(", ")})`);
   }
 
@@ -196,15 +295,19 @@
       const orbitPhase = (lap % 3 + eased) * 2 * Math.PI / 3;
       lastTime = time;
 
+      const mobile = window.matchMedia("(max-width: 700px)").matches;
+
       for (const [index, item] of objects.entries()) {
         const angle = orbitPhase + index * 2 * Math.PI / 3;
         const depth = (Math.cos(angle) + 1) / 2;
+
         item.style.left = "50%";
         item.style.top = "0";
-        item.style.width = "clamp(110px, 22vw, 385px)";
+        item.style.width = mobile
+          ? "clamp(84px, 29vw, 134px)"
+          : "clamp(110px, 22vw, 385px)";
 
-        const mobile = orbit.clientWidth < 700;
-        const scale = 0.33 + depth * (mobile ? 1.15 : 0.67);
+        const scale = 0.33 + depth * 0.67;
         const horizontal = Math.sin(angle) * radius;
         const vertical = orbitBack + (orbitFront - orbitBack) * depth;
 
