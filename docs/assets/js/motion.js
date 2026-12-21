@@ -182,6 +182,11 @@
         object-position: center 12%;
       }
 
+      .trust-grid .flip-back {
+  font-size: 16px;
+  line-height: 1.48;
+}
+
       .solution .scenario.reverse .scenario-photo {
         object-position: center 38%;
       }
