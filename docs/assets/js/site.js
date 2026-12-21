@@ -49,7 +49,7 @@
   const status = form.querySelector(".form-status");
   let sending = false;
   function enableSubmit() {
-    submit.disabled = sending || !email.validity.valid || !consent.checked;
+    submit.disabled = sending;
   }
   form.addEventListener("input", () => {
     if (!sending) status.textContent = "";
@@ -59,10 +59,17 @@
   window.addEventListener("pageshow", enableSubmit);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (sending || !form.reportValidity()) return;
+    if (sending) return;
+    if (!form.checkValidity()) {
+      submit.classList.remove("is-shaking");
+      void submit.offsetWidth;
+      submit.classList.add("is-shaking");
+      form.reportValidity();
+      return;
+    }
     const endpoint = form.dataset.endpoint.trim();
     if (!endpoint) {
-      status.textContent = "Приём заявок пока не подключён. Адрес не отправлен.";
+      status.textContent = "Чтобы отправить заявку, открой страницу через сервер «Оазиса».";
       return;
     }
     sending = true;
@@ -78,7 +85,7 @@
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error("Signup failed");
       form.reset();
-      status.textContent = "Спасибо! Заявка сохранена.";
+      status.textContent = "Спасибо за заявку! Мы сообщим тебе о запуске «Оазиса».";
     } catch {
       status.textContent = "Заявку не удалось отправить. Попробуй ещё раз.";
     } finally {
