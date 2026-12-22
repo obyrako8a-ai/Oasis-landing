@@ -96,9 +96,14 @@
         signal: AbortSignal.timeout(12000),
       });
       const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error("Signup failed");
+      if (!response.ok || result.ok === false || result.errors?.length) {
+  throw new Error("Signup failed");
+}
 
       form.reset();
+      if (decision === "accept" && metrikaLoaded) {
+  window.ym?.(Number(counter), "reachGoal", "signup_success");
+}
       status.textContent = "Спасибо за заявку! Мы сообщим тебе о запуске «Оазиса».";
     } catch {
       status.textContent = "Заявку не удалось отправить. Попробуй ещё раз.";
